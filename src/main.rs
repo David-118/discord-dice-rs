@@ -1,4 +1,8 @@
-use serenity::{Client, all::GatewayIntents, futures::lock::Mutex};
+use serenity::{
+    Client,
+    all::{CreateMessage, GatewayIntents},
+    futures::lock::Mutex,
+};
 use std::{env, fmt::Display, sync::Arc};
 use tyche::{Expr, dice::roller::FastRand};
 
@@ -13,13 +17,22 @@ pub async fn roll(ctx: Context<'_>, expression: String) -> Result<(), Error> {
     let expr: Expr = expression.parse()?;
     let mut roller = ctx.data().dice_roller.lock().await;
     let evald = expr.eval(&mut *roller)?;
-    ctx.say(format!(
-        "Expression: `{}`\n Rolls: `{}`\n Total: `{}`\n",
+    let long_message = format!(
+        "Expression: `{}`\nRolls: `{}`\nTotal: `{}`\n",
         expr,
         evald,
         evald.calc()?
-    ))
-    .await?;
+    );
+    if long_message.len() <= 2000 {
+        ctx.say(long_message).await?;
+    } else {
+        let shorter_message = format!(
+            "Expression: `{}`\nRolls: `Unavaliable due to message length :(` \nTotal: `{}`\n",
+            expr,
+            evald.calc()?
+        );
+        ctx.say(shorter_message).await?;
+    }
     Ok(())
 }
 impl Display for Data {
