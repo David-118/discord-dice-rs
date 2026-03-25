@@ -5,12 +5,13 @@ edition = "2024"
 
 [dependencies]
 poise = "0.6.1"
-serenity = { version = "0.12.5", features = [
+serenity = { version = "0.12.5", default-features = false, features = [
+  "builder",
   "client",
-  "collector",
-  "gateway",
-  "model",
   "rustls_backend"
 ] }
-tokio = { version = "1.50.0", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1.50.0", features = [
+  "macros",
+  "rt-multi-thread",
+] }
 tyche = "0.3.1"
